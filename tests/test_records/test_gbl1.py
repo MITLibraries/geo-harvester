@@ -199,3 +199,13 @@ def test_gbl1_alternate_url_strategy_not_recognized_raise_error(gbl1_all_fields)
         ValueError, match="Alternate URL strategy not recognized: bad_strategy_here"
     ):
         json.loads(gbl1_all_fields._dct_references_s())
+
+
+def test_gbl1_mit_ogmId_s(gbl1_all_fields):
+    assert gbl1_all_fields._mit_ogmId_s() == "MIT-SDE_DATA.AE_A8GNS_2003"
+
+
+def test_gbl1_mit_ogmId_s_in_normalized_record(gbl1_all_fields):
+    normalized_record = gbl1_all_fields.normalize()
+    assert normalized_record.id == "ogm:abc123"
+    assert normalized_record.to_dict()["mit_ogmId_s"] == "MIT-SDE_DATA.AE_A8GNS_2003"

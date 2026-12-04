@@ -110,6 +110,9 @@ class MITAardvark:
     pcdm_memberOf_sm: list = field(default=None)
     schema_provider_s: str = field(default=None)
 
+    # MIT custom fields
+    mit_ogmId_s: str = field(default=None)
+
     def __attrs_post_init__(self) -> None:
         """Run JSON schema validation on the created MITAardvark record
 

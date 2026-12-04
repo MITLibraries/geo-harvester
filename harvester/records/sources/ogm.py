@@ -48,6 +48,10 @@ class OGMISO19139(OGMSourceRecord, ISO19139):
 
 @define(slots=False)
 class OGMGBL1(OGMSourceRecord, GBL1):
+    def _mit_ogmId_s(self) -> str | None:
+        """MIT custom field: original OGM identifier from field 'layer_slug_s'."""
+        return self.parsed_data.get("layer_slug_s")
+
     def _dct_references_s(self) -> str:
         """Field method helper: "dct_references_s"
 
@@ -118,6 +122,10 @@ class OGMGBL1(OGMSourceRecord, GBL1):
 
 @define(slots=False)
 class OGMAardvark(OGMSourceRecord, Aardvark):
+    def _mit_ogmId_s(self) -> str | None:
+        """MIT custom field: original OGM identifier from field 'id'."""
+        return self.parsed_data.get("id")
+
     def _dct_references_s(self) -> str:
         """Field method helper: "dct_references_s"
 

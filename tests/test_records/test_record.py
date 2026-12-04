@@ -279,6 +279,29 @@ def test_mitaardvark_record_optional_fields_jsonschema_validation_success(
     assert "The normalized MITAardvark record is valid" in caplog.text
 
 
+def test_mitaardvark_record_mit_ogmId_s_jsonschema_validation_success(
+    valid_mitaardvark_data_required_fields,
+):
+    valid_mitaardvark_data_required_fields["mit_ogmId_s"] = "value here"
+    record = MITAardvark(**valid_mitaardvark_data_required_fields)
+    assert record.to_dict()["mit_ogmId_s"] == "value here"
+
+
+def test_mitaardvark_record_mit_ogmId_s_jsonschema_validation_raise_error(
+    caplog, valid_mitaardvark_data_required_fields
+):
+    valid_mitaardvark_data_required_fields["mit_ogmId_s"] = 1
+    with pytest.raises(JSONSchemaValidationError):
+        MITAardvark(**valid_mitaardvark_data_required_fields)
+    assert "field: mit_ogmId_s, 1 is not of type 'string'" in caplog.text
+
+
+def test_mit_source_record_has_no_mit_ogmId_s_field_method(
+    fgdc_source_record_all_fields,
+):
+    assert not hasattr(fgdc_source_record_all_fields, "_mit_ogmId_s")
+
+
 def test_source_record_is_deleted_property_reads_event(fgdc_source_record_all_fields):
     fgdc_source_record_all_fields.event = "deleted"
     assert fgdc_source_record_all_fields.is_deleted

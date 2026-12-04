@@ -178,3 +178,13 @@ def test_aardvark_gbl_resourceType_sm(aardvark_all_fields):
 
 def test_aardvark_gbl_indexYear_im(aardvark_all_fields):
     assert aardvark_all_fields._gbl_indexYear_im() == [1972]
+
+
+def test_aardvark_mit_ogmId_s(aardvark_all_fields):
+    assert aardvark_all_fields._mit_ogmId_s() == "mit:EG_CAIRO_A25TOPO_1972"
+
+
+def test_aardvark_mit_ogmId_s_in_normalized_record(aardvark_all_fields):
+    normalized_record = aardvark_all_fields.normalize()
+    assert normalized_record.id == "ogm:abc123"
+    assert normalized_record.to_dict()["mit_ogmId_s"] == "mit:EG_CAIRO_A25TOPO_1972"
