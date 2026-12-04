@@ -27,6 +27,10 @@
         "schema_provider_s": {
             "$ref": "geoblacklight-schema-aardvark#schema_provider_s"
         },
+        "mit_ogmId_s": {
+            "type": "string",
+            "description": "MIT custom field: the record's original identifier in OpenGeoMetadata, i.e. 'id' for Aardvark and 'layer_slug_s' for GBL1 records."
+        },
         "gbl_resourceClass_sm": {
             "$ref": "geoblacklight-schema-aardvark#gbl_resourceClass_sm"
         },
