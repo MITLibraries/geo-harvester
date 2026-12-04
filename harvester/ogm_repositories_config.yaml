@@ -2,14 +2,6 @@ edu.uwm:
   name: "University of Wisconsin-Milwaukee"
   metadata_format: aardvark
   file_directory: "metadata-aardvark"
-edu.umn:
-  name: "University of Minnesota"
-  metadata_format: aardvark
-  file_directory: "metadata-aardvark"
-edu.uiowa:
-  name: "University of Iowa"
-  metadata_format: aardvark
-  file_directory: "metadata-aardvark"
 edu.psu:
   name: "Pennsylvania State University"
   metadata_format: aardvark
