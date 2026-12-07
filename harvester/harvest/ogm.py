@@ -23,6 +23,7 @@ from harvester.harvest import Harvester
 from harvester.harvest.exceptions import (
     OGMFilenameFilterMethodError,
     OGMFromDateExceedsEpochDateError,
+    OGMRepositoriesNotFoundError,
 )
 from harvester.records import (
     Record,
@@ -93,6 +94,9 @@ class OGMHarvester(Harvester):
 
         If the OGM source record self-identifies as suppressed, it will be skipped here.
 
+        Before any records are retrieved, all repositories are confirmed to exist in
+        OpenGeoMetadata; see self.validate_repositories_exist().
+
         Args:
             retrieve_records_func: one of two possible methods from OGMRepository
                 - get_current_records()
@@ -100,6 +104,7 @@ class OGMHarvester(Harvester):
             args: for incremental harvests, included in args should be a from date string
         """
         repo_configs = self.get_repositories()
+        self.validate_repositories_exist(repo_configs)
 
         for repo_name, repo_config in repo_configs.items():
             message = f"Working on repository: {repo_name}"
@@ -126,6 +131,33 @@ class OGMHarvester(Harvester):
 
             if self.remove_local_repos:
                 repo.delete_local_cloned_repository()
+
+    @staticmethod
+    def validate_repositories_exist(repo_configs: dict[str, dict]) -> None:
+        """Raise an exception if any configured repository is not found in OGM.
+
+        A repository removed from OpenGeoMetadata, or otherwise not accessible, means
+        TIMDEX may hold records that will never receive a delete from an incremental
+        harvest.  Rather than attempt to synthesize deletes, the harvest stops before
+        retrieving any records.  The resolution is to remove the repository from the
+        configuration YAML and perform a full harvest, which will organically drop its
+        records from TIMDEX.
+
+        This approach is more aligned with the addition of new repositories which also
+        require an update to the config YAML and a full OGM harvest.
+        """
+        missing_repositories = [
+            repo_name
+            for repo_name, repo_config in repo_configs.items()
+            if not OGMRepository(name=repo_name, config=repo_config).repository_exists()
+        ]
+        if missing_repositories:
+            message = (
+                "Configured repositories not found in OpenGeoMetadata: "
+                f"{', '.join(sorted(missing_repositories))}.  Remove them from the "
+                "configuration and perform a full harvest.  Aborting harvest."
+            )
+            raise OGMRepositoriesNotFoundError(message)
 
     def get_repositories(self) -> dict[str, dict]:
         """Read OGM configuration YAML and filter repositories for harvest."""
@@ -202,6 +234,26 @@ class OGMRepository:
         """Return pygit2 repository instance."""
         return pygit2.Repository(self.local_repository_directory)
 
+    def repository_exists(self) -> bool:
+        """Return boolean if the remote repository exists in OpenGeoMetadata.
+
+        A repository that is removed or otherise inaccessible  will return a 404.  Any
+        other unexpected status code raises an exception, as it is unknown if the
+        repository exists.
+        """
+        response = requests.head(
+            f"https://github.com/OpenGeoMetadata/{self.name}/commits.atom", timeout=10
+        )
+        if response.status_code == HTTPStatus.OK:
+            return True
+        if response.status_code == HTTPStatus.NOT_FOUND:
+            return False
+        message = (
+            f"HTTP Error checking if repository exists: OpenGeoMetadata/{self.name}, "
+            f"{response.status_code}"
+        )
+        raise requests.HTTPError(message)
+
     def clone_repository(self) -> pygit2.Repository:
         """Locally clone repository for parsing and file reading."""
         if not os.path.exists(self.local_repository_directory):
@@ -256,6 +308,14 @@ class OGMRepository:
         If commits are found, the repository is cloned so that the git history can be
         interrogated locally for modified files that are within the harvesting scope of
         this repository.
+
+        Because we capture deleted records at the file level, we do not retrieve and
+        work through a repository's withdrawn.json,
+        https://opengeometadata.org/withdraw-records/, if present.  Many repositories
+        don't seem to keep one up to date, and our approach of analyzing git commits to
+        the repository handles deletes equally well; the "Withdraw Records" specification
+        says that files count more than identifiers in withdrawn.json, so the file's
+        presence or removal is the ultimate arbiter.
         """
         # check if remote repo has ANY commits on or after from date
         if not self._remote_repository_has_new_commits(from_date):

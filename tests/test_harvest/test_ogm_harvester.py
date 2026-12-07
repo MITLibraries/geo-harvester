@@ -12,7 +12,9 @@ from harvester.config import Config
 from harvester.harvest.exceptions import (
     OGMFilenameFilterMethodError,
     OGMFromDateExceedsEpochDateError,
+    OGMRepositoriesNotFoundError,
 )
+from harvester.harvest.ogm import OGMHarvester
 
 CONFIG = Config()
 
@@ -290,3 +292,56 @@ def test_ogm_repository_check_remote_repo_rate_limit_error(
         match=r"HTTP Error retrieving commits RSS: OpenGeoMetadata/edu.earth, 403",
     ):
         ogm_repository_earth._remote_repository_has_new_commits("2005-01-01")
+
+
+@pytest.mark.use_repository_exists
+@responses.activate
+def test_ogm_repository_exists_success(ogm_repository_earth, mocked_github_commits_rss):
+    responses.add(responses.HEAD, mocked_github_commits_rss, status=200)
+    assert ogm_repository_earth.repository_exists()
+
+
+@pytest.mark.use_repository_exists
+@responses.activate
+def test_ogm_repository_exists_not_found(ogm_repository_earth, mocked_github_commits_rss):
+    responses.add(responses.HEAD, mocked_github_commits_rss, status=404)
+    assert not ogm_repository_earth.repository_exists()
+
+
+@pytest.mark.use_repository_exists
+@responses.activate
+def test_ogm_repository_exists_unexpected_status_raise_error(
+    ogm_repository_earth, mocked_github_commits_rss
+):
+    responses.add(responses.HEAD, mocked_github_commits_rss, status=500)
+    with pytest.raises(
+        requests.HTTPError,
+        match=r"HTTP Error checking if repository exists: OpenGeoMetadata/edu.earth, 500",
+    ):
+        ogm_repository_earth.repository_exists()
+
+
+def test_ogm_harvester_validate_repositories_exist_success(ogm_full_harvester):
+    ogm_full_harvester.validate_repositories_exist(ogm_full_harvester.get_repositories())
+
+
+@pytest.mark.parametrize("harvest_type", ["full", "incremental"])
+def test_ogm_harvester_missing_repositories_raise_error_before_records(
+    mock_repository_exists, harvest_type
+):
+    mock_repository_exists.side_effect = [False, True, False]
+    harvester = OGMHarvester(harvest_type=harvest_type, from_date="1995-01-01")
+    with (
+        mock.patch(
+            "harvester.harvest.ogm.OGMRepository.clone_repository"
+        ) as mocked_clone,
+        pytest.raises(
+            OGMRepositoriesNotFoundError,
+            match=(
+                r"Configured repositories not found in OpenGeoMetadata: "
+                r"edu\.earth, edu\.pluto\."
+            ),
+        ),
+    ):
+        list(harvester.get_source_records())
+    mocked_clone.assert_not_called()

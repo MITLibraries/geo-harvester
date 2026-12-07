@@ -8,3 +8,7 @@ class OGMFilenameFilterMethodError(Exception):
 
 class OGMFromDateExceedsEpochDateError(Exception):
     """Only dates after 1979-01-01 are supported for OGM incremental harvests."""
+
+
+class OGMRepositoriesNotFoundError(Exception):
+    """Raised when configured OGM repositories are not found in OpenGeoMetadata."""
