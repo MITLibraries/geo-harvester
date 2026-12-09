@@ -509,6 +509,18 @@ def mock_remote_repository_has_commits(request):
         yield
 
 
+@pytest.fixture(autouse=True)
+def mock_repository_exists(request):
+    if "use_repository_exists" not in request.keywords:
+        with patch(
+            "harvester.harvest.ogm.OGMRepository.repository_exists"
+        ) as mocked_method:
+            mocked_method.return_value = True
+            yield mocked_method
+    else:
+        yield
+
+
 @pytest.fixture
 def mocked_github_commits_rss():
     return "https://github.com/OpenGeoMetadata/edu.earth/commits.atom"

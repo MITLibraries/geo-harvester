@@ -70,6 +70,7 @@ ignore_missing_imports = true
 log_level = "INFO"
 markers = [
   "use_github_rss: marker to bypass autoused fixture that make Github RSS calls",
+  "use_repository_exists: marker to bypass autoused fixture that mocks repository exists check",
 ]
 
 [tool.ruff]
