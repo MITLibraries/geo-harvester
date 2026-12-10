@@ -82,6 +82,44 @@ def test_aardvark_required_dct_references_s_includes_download_url(aardvark_all_f
     )
 
 
+def test_aardvark_alternate_url_strategy_base_url_and_slug(aardvark_all_fields):
+    aardvark_all_fields.ogm_repo_config["external_url_strategy"] = {
+        "name": "base_url_and_slug",
+        "base_url": "http://example.com",
+        "aardvark_field": "id",
+    }
+    links = json.loads(aardvark_all_fields._dct_references_s())
+    assert (
+        links["http://schema.org/url"] == "http://example.com/mit:EG_CAIRO_A25TOPO_1972"
+    )
+
+
+def test_aardvark_alternate_url_strategy_field_value(aardvark_all_fields):
+    aardvark_all_fields.ogm_repo_config["external_url_strategy"] = {
+        "name": "field_value",
+        "aardvark_field": "landing_page",
+    }
+    aardvark_all_fields._parsed_data = {
+        "dct_references_s": "{}",
+        "landing_page": "http://example.com/abc123",
+    }
+    links = json.loads(aardvark_all_fields._dct_references_s())
+    assert links["http://schema.org/url"] == "http://example.com/abc123"
+
+
+def test_aardvark_alternate_url_strategy_field_value_non_url_raise_error(
+    aardvark_all_fields,
+):
+    aardvark_all_fields.ogm_repo_config["external_url_strategy"] = {
+        "name": "field_value",
+        "aardvark_field": "id",
+    }
+    with pytest.raises(
+        NoExternalUrlError, match="Could not determine external URL from source metadata"
+    ):
+        aardvark_all_fields._dct_references_s()
+
+
 def test_aardvark_dct_description_sm(aardvark_all_fields):
     assert aardvark_all_fields._dct_description_sm() == [
         "This layer is a georeferenced raster image of a paper map entitled Cairo ("

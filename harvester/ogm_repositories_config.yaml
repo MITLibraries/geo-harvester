@@ -41,11 +41,20 @@ edu.umd:
 edu.purdue:
   name: "Purdue University"
   metadata_format: aardvark
-  file_directory: "metadata-aardvark"
+  filename_regex: |
+    .+?/(Imagery|Maps|Websites)/.+?\.json
+  external_url_strategy:
+    name: base_url_and_slug
+    base_url: "https://geo.btaa.org/catalog"
+    aardvark_field: id
 edu.gmu:
   name: "George Mason University"
   metadata_format: aardvark
-  file_directory: "metadata-aardvark"
+  file_directory: "gbl_aardvark"
+  external_url_strategy:
+    name: base_url_and_slug
+    base_url: "https://gmutantt.gmu.edu/catalog"
+    aardvark_field: id
 edu.nyu:
   name: "NYU Libraries"
   metadata_format: aardvark
@@ -61,18 +70,16 @@ edu.wisc:
     gbl1_field: layer_slug_s
 edu.stanford.purl:
   name: "Stanford"
-  metadata_format: gbl1
-  filename_regex: |
-    .+?/geoblacklight\.json
+  metadata_format: aardvark
+  file_directory: "metadata-aardvark"
 edu.berkeley:
   name: "UC Berkeley Library"
-  metadata_format: gbl1
-  filename_regex: |
-    .+?/geoblacklight\.json
+  metadata_format: aardvark
+  file_directory: "metadata-aardvark"
   external_url_strategy:
     name: base_url_and_slug
     base_url: "https://geodata.lib.berkeley.edu/catalog"
-    gbl1_field: layer_slug_s
+    aardvark_field: id
 edu.cornell:
   name: "CUGIR, Cornell University"
   metadata_format: gbl1
@@ -83,13 +90,12 @@ edu.cornell:
     gbl1_field: dc_identifier_s
 edu.princeton.arks:
   name: "Princeton"
-  metadata_format: gbl1
-  filename_regex: |
-    .+?/geoblacklight\.json
+  metadata_format: aardvark
+  file_directory: "metadata-aardvark"
   external_url_strategy:
     name: base_url_and_slug
     base_url: "https://maps.princeton.edu/catalog"
-    gbl1_field: layer_slug_s
+    aardvark_field: id
 edu.columbia:
   name: "Columbia"
   metadata_format: gbl1
@@ -106,9 +112,10 @@ edu.lclark:
     .+?/geoblacklight\.json
 edu.harvard:
   name: "Harvard"
-  metadata_format: gbl1
+  metadata_format: aardvark
   filename_regex: |
-    .+?/HGL4/.+?\.json
+    .+?/(ogm-aardvark|index-maps-aardvark)/.+?\.json
   external_url_strategy:
-    name: field_value
-    gbl1_field: dc_identifier_s
+    name: base_url_and_slug
+    base_url: "https://hgl.harvard.edu/catalog"
+    aardvark_field: id
